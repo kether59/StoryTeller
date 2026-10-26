@@ -138,7 +138,7 @@ objectifs, ni relecture, ni bêta-lecture, ni exports, ni recherche. Aucun test.
 | Relecture et bêta-lecture absentes | annotations liées au chapitre, lecteurs, retours, statuts |
 | `llm_config_test.json` dupliqué et config LLM incohérente | configuration unique, masquage de la clé, fournisseurs normalisés, moteur local par défaut |
 | Front dépendant de `react-markdown-editor-lite` (éditeur lourd) | éditeur natif, autosave, sprint, extraction, sans dépendance superflue |
-| Aucun test | 30 tests : unitaires, API de bout en bout, interface montée dans jsdom |
+| Aucun test | 31 tests : unitaires, API de bout en bout, interface montée dans jsdom |
 | CORS ouvert, erreurs non normalisées | en-têtes CSP, réponses `{error:{code,message}}`, pas de CORS |
 | `docker-compose` incohérent (Java + llama.cpp + nginx) | un service applicatif, modèle local en profil optionnel |
 
@@ -220,7 +220,7 @@ une sauvegarde.
 npm test
 ```
 
-30 tests couvrent les heuristiques d’écriture, la validation, l’authentification,
+31 tests couvrent les heuristiques d’écriture, la validation, l’authentification,
 les parcours API complets (projets, chapitres, sessions, fiches, relecture,
 bêta-lecture, assistant, exports, sauvegarde) et le montage réel de l’interface
 (navigation, saisie, sauvegarde automatique). Voir `app/README.md`.

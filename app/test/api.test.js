@@ -209,6 +209,23 @@ test('sessions et objectifs : statistiques et cartes de déblocage', async () =>
 
   const emptySession = await request(`/api/chapters/${chapterId}/session`, { method: 'POST', body: {} })
   assert.equal(emptySession.status, 400)
+
+  // Session saisie à la main, puis suppression de l'historique.
+  const manual = await request(`/api/projects/${projectId}/sessions`, {
+    method: 'POST',
+    body: { date: '2026-01-02', words: 210, minutes: 15, sprint: true },
+  })
+  assert.equal(manual.status, 201)
+  const goalsAfter = await request(`/api/projects/${projectId}/goals`)
+  assert.ok(goalsAfter.data.sessions.some((row) => row.id === manual.data.session.id))
+  const removed = await request(`/api/sessions/${manual.data.session.id}`, { method: 'DELETE' })
+  assert.equal(removed.data.ok, true)
+
+  const badDate = await request(`/api/projects/${projectId}/sessions`, {
+    method: 'POST',
+    body: { date: '02/01/2026', words: 10 },
+  })
+  assert.equal(badDate.status, 400)
 })
 
 test('bible : personnages, relations, lieux, grimoire, chronologie', async () => {
@@ -457,4 +474,26 @@ test('sécurité : en-têtes, API inconnue, session fermée', async () => {
   })
   assert.equal(login.status, 200)
   assert.equal(login.data.authenticated, true)
+  cookie = grabCookie(login.headers)
+})
+
+test('suppression d’un projet : tout le contenu suit', async () => {
+  const project = await request('/api/projects', { method: 'POST', body: { title: 'Projet jetable' } })
+  const id = project.data.id
+  const chapter = await request(`/api/projects/${id}/chapters`, { method: 'POST', body: { title: 'Chapitre jetable' } })
+  await request(`/api/projects/${id}/characters`, { method: 'POST', body: { name: 'Personnage jetable' } })
+  await request(`/api/projects/${id}/annotations`, {
+    method: 'POST',
+    body: { text: 'Annotation jetable', chapterId: chapter.data.id },
+  })
+
+  const before = await request('/api/state/summary')
+  const deleted = await request(`/api/projects/${id}`, { method: 'DELETE' })
+  assert.equal(deleted.status, 200)
+  const after = await request('/api/state/summary')
+  assert.equal(after.data.projects, before.data.projects - 1)
+  assert.ok(after.data.chapters < before.data.chapters)
+
+  const gone = await request(`/api/projects/${id}`)
+  assert.equal(gone.status, 404)
 })
