@@ -1,478 +1,226 @@
 # 📖 StoryTeller
 
-**AI-powered novel writing and management tool with character extraction, timeline management, and creative assistance.**
-
-A full-stack application built with **Spring Boot (Java)** backend and **React** frontend.
+**Atelier local d’accompagnement à l’écriture de romans.** Préparation du projet,
+premier jet, fiches d’univers, relecture, bêta-lecture, objectifs quotidiens et
+assistant IA configurable — le tout dans une application privée, accessible depuis
+un navigateur, sur votre machine.
 
 ---
 
-## 🚀 Quick Start
+## Démarrage rapide
 
-### Option 1: Docker (Recommended) 🐳
-
-**Prerequisites:**
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) installed
-
-**Steps:**
+**Prérequis : Node.js 20 ou plus récent** (aucun Java, aucun Python, aucune base de
+données à installer).
 
 ```bash
-# Clone the repository
 git clone https://github.com/kether59/StoryTeller
 cd StoryTeller
 
-# Configure LLM (optional - see section below)
-# Create backend-java/application.yml with your API keys
-
-# Start the application
-docker-compose up -d
-
-# Access it
-# Frontend: http://localhost:8080
-# Backend API docs: http://localhost:8000/docs
+npm run setup     # installe, compile le front et crée le compte de l'atelier
+npm start         # http://localhost:5175
 ```
 
-Stop with:
+Ou, en une commande : `./quickstart.sh` (macOS/Linux) ou `quickstart.bat` (Windows).
+
+À la première ouverture, une base vierge contient déjà un **projet de
+démonstration** complet (« Les Lanternes de Verre ») : quatre chapitres, trois
+personnages, des lieux, un grimoire, une chronologie, des annotations, un lecteur
+bêta et des sessions d’écriture. Il peut être supprimé sans risque.
+
+**Docker :**
+
 ```bash
-docker-compose down
+SESSION_SECRET="$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" \
+  docker compose up -d --build
 ```
 
 ---
 
-### Option 2: Local Development 💻
+## Ce que fait l’application
 
-**Prerequisites:**
-- **Backend:** Java 25+ and Maven 3.8+
-- **Frontend:** Node.js 18+ with npm
+### Projets de roman
+Création, sélection, résumé, accroche, genre, tonalité, objectif de mots, objectif
+quotidien, étape de travail (idée → structure → premier jet → relecture → bêta →
+publication) et statut. Chaque projet est indépendant ; le changement de roman se
+fait en un clic depuis la barre latérale.
 
-#### Backend Setup (Spring Boot):
+### Recherche et grimoire
+Fiches d’univers, règles, lieux, inspirations, recherches et personnages, avec
+catégories et étiquettes libres. Recherche locale plein texte dans tout l’atelier
+(chapitres, personnages, lieux, grimoire, chronologie, annotations, retours) et
+**recherche externe assistée** : Google, Wikipédia, CNRTL ou BnF s’ouvrent dans un
+nouvel onglet, sans proxy côté serveur.
 
-```bash
-# Navigate to backend-java directory
-cd backend-java
+### Structure
+Chapitres ordonnés (réordonnancement par boutons ↑/↓), actes, synopsis par chapitre,
+point de vue, lieu, statut et objectif de mots. Raccourci direct vers le studio
+d’écriture.
 
-# Build the project
-mvn clean install
+### Personnages
+Rôle, archétype, âge, métier, description, **désir conscient**, **besoin profond**,
+faille, obstacles, arc, secret, caractéristiques (étiquettes) et notes. Relations
+typées (alliance, famille, amour, rivalité, mentorat, dette, trahison) avec
+intensité et réciprocité.
 
-# Run the application (default port: 8000)
-mvn spring-boot:run
-# API docs will be at http://localhost:8000/docs
-```
+### Graphique de relations et chronologie
+Graphe SVG interactif : personnages sur un cercle intérieur, lieux sur un cercle
+extérieur, liens colorés par type et épaisseur selon l’intensité. Carte des lieux
+éditable par glisser-déposer (positions persistées). Frise chronologique
+horizontalisable, avec dates libres (« an 12 », « trois jours plus tard »),
+événements de passé, de récit ou de projet, et lien vers un chapitre.
 
-#### Frontend Setup (React + Vite):
+### Premier jet
+Éditeur de chapitre avec sauvegarde automatique (frappe + filet de sécurité toutes
+les 20 s), compteur de mots, objectif du chapitre, statut, point de vue et lieu.
+**Mode sprint** (5/10/15/25 min) et **mode anti-autocensure** qui masque compteurs,
+objectifs et analyses. Le temps et les mots sont enregistrés comme sessions, ce qui
+alimente objectifs et **cartes de déblocage**.
 
-```bash
-# Navigate to frontend directory (new terminal)
-cd frontend
+L’assistant propose **trois gestes** : reformulation d’une sélection (sobre, rythmée,
+sensorielle, voix active), aide à la cohérence (répétitions, phrases longues,
+adverbes, filtres de perception, typographie des dialogues, mélange de temps), et
+**extraction d’éléments** du chapitre vers les fiches du projet (personnages, lieux,
+règles, événements) avec validation case par case et dédoublonnage.
 
-# Install dependencies
-npm install
+### Relecture
+Annotations liées au projet et à un chapitre, avec gravité (alerte/note/idée),
+catégorie, statut résolu. Diagnostic de cohérence par chapitre (score et problèmes
+localisés) et analyse approfondie via l’assistant si un fournisseur est configuré.
 
-# Start development server (default port: 5173)
-npm run dev
-# Frontend will be at http://localhost:5173
-```
+### Bêta-lecture et exports
+Lecteurs avec statut, échéance et notes ; retours typés avec statut (nouveau, traité,
+archivé) et compteurs par lecteur. Exports : **manuscrit TXT**, **manuscrit
+Markdown**, **dossier de présentation** (accroche, résumé, structure, personnages,
+lieux, points ouverts), **projet JSON** et **sauvegarde complète de l’atelier**.
+
+### Objectifs d’écriture
+Objectif quotidien et global, progression du manuscrit, graphique des 30 derniers
+jours, série de jours consécutifs, historique des sessions (avec ajout et suppression
+manuelle) et neuf cartes de déblocage à progression chiffrée.
+
+### Assistant IA configurable
+Moteur intégré hors ligne, Ollama, LM Studio, API personnalisée compatible OpenAI,
+OpenAI/ChatGPT, Gemini, xAI Grok, Anthropic Claude et OpenRouter. Modèles suggérés
+par fournisseur, **saisie libre** de tout identifiant, `openrouter/auto` proposé.
+Test de connexion, température et jetons max. Les fournisseurs locaux n’envoient
+rien à l’extérieur ; une mention explicite prévient quand un fournisseur distant est
+actif.
+
+### Aides intégrées
+Boussole du débutant (huit étapes calculées depuis l’état réel du projet),
+vision et architecture (proportions d’actes, cible de chapitres déduite de
+l’objectif de mots), stratégies de déblocage de scène et rappels de confidentialité.
+
+### Connexion privée
+Page de connexion, compte unique, mot de passe haché (scrypt), **cookie HTTP-only
+signé**, session expirant après **12 heures**, déconnexion, changement de mot de
+passe invalidant les sessions. Toutes les pages métier et l’API sont protégées.
 
 ---
 
-## 🤖 LLM Configuration
+## Revue de code et refonte
 
-### Create `backend-java/src/main/resources/application.yml` or use environment variables:
+La version précédente du dépôt ne correspondait pas au cahier des charges : le
+backend Spring Boot déclarait Java 25 et Spring Boot 4.1.0 (versions inexistantes),
+les DTO référencés (`Requests`, `Responses`) n’existaient pas, la couche LLM locale
+visait un conteneur `llama-cpp` absent, et le front ne comportait ni connexion, ni
+objectifs, ni relecture, ni bêta-lecture, ni exports, ni recherche. Aucun test.
 
-**Option 1: Anthropic Claude (Recommended)**
-```yaml
-app:
-  llm:
-    provider: anthropic
-    anthropic-api-key: sk-ant-api03-xxxxxxxxxxxxx
-```
+| Constat | Correction |
+| --- | --- |
+| Backend non compilable (versions, DTO manquants, couches incohérentes) | backend Node.js/Express unique, modules explicites, aucune génération de code |
+| Base SQLite + ORM pour un usage mono-utilisateur | état JSON atomique, sauvegarde = copie de fichier |
+| Aucune authentification | compte unique, scrypt, cookie signé 12 h, limitation des tentatives |
+| Aucune protection des API | middleware d’authentification sur tout `/api` sauf santé et connexion |
+| Front en onglets non protégés, sans routage | espace de travail avec routes par hash, session, changement de projet |
+| Exports absents | TXT, Markdown, dossier de présentation, projet JSON, sauvegarde/restauration |
+| Objectifs et sessions absents | objectifs quotidiens/globaux, séries, historique, cartes de déblocage |
+| Relecture et bêta-lecture absentes | annotations liées au chapitre, lecteurs, retours, statuts |
+| `llm_config_test.json` dupliqué et config LLM incohérente | configuration unique, masquage de la clé, fournisseurs normalisés, moteur local par défaut |
+| Front dépendant de `react-markdown-editor-lite` (éditeur lourd) | éditeur natif, autosave, sprint, extraction, sans dépendance superflue |
+| Aucun test | 30 tests : unitaires, API de bout en bout, interface montée dans jsdom |
+| CORS ouvert, erreurs non normalisées | en-têtes CSP, réponses `{error:{code,message}}`, pas de CORS |
+| `docker-compose` incohérent (Java + llama.cpp + nginx) | un service applicatif, modèle local en profil optionnel |
 
-**Option 2: OpenAI GPT**
-```yaml
-app:
-  llm:
-    provider: openai
-    openai-api-key: sk-xxxxxxxxxxxxx
-```
+**Bugs corrigés en cours de route** (tous détectés par les tests ajoutés) :
 
-**Option 3: OpenRouter (Multiple Models)**
-```yaml
-app:
-  llm:
-    provider: openrouter
-    openrouter-api-key: sk-or-v1-xxxxxxxxxxxxx
-    openrouter-model: google/gemini-2.5-pro-preview
-```
+- route `GET /api/projects` interceptée par `/:projectId` → montage dédié du routeur ;
+- boucle de rendu infinie sur la page Lieux (tableau recréé à chaque rendu) ;
+- sauvegarde automatique qui réinitialisait le compteur de session ;
+- moteur local produisant « Il y avait de silence » après suppression d’une béquille ;
+- extraction confondant « rue Basse » ou « Halle » avec des personnages ;
+- test de connexion du moteur intégré renvoyant un texte générique.
 
-**Option 4: Ollama (Local, Free)**
-```yaml
-app:
-  llm:
-    provider: ollama
-    ollama-url: http://localhost:11434
-```
+### Limites assumées
+
+- Application **mono-utilisateur** : un compte, un atelier, pas de collaboration temps réel.
+- Les sessions vivent en mémoire : un redémarrage du serveur déconnecte (les données restent).
+- Le moteur intégré est un jeu d’heuristiques éditoriales, pas un modèle génératif.
+- La recherche locale est un balayage linéaire (suffisant pour un manuscrit, pas pour une bibliothèque).
+- Pas de génération d’EPUB/PDF (TXT, Markdown et dossier de présentation sont couverts).
 
 ---
 
-## 📁 Project Structure
+## Structure du dépôt
 
-### Root Directory
 ```
 StoryTeller/
-├── backend-java/             # Spring Boot backend (Java)
-├── frontend/                 # React + Vite frontend
-├── docker-compose.yml        # Docker Compose configuration
-├── quickstart.sh            # Quick start script for Unix
-├── quickstart.bat           # Quick start script for Windows
-└── README.md                # This file
+├── app/                 application actuelle (Node.js + React) — voir app/README.md
+│   ├── server/          API, authentification, persistance, assistant IA
+│   ├── web/             front React/Vite
+│   ├── test/            tests unitaires, API, interface
+│   └── scripts/         création du compte
+├── docker-compose.yml   atelier + Ollama optionnel
+├── quickstart.sh/.bat
+├── backend-java/        ancien backend Spring Boot (conservé comme archive, non maintenu)
+└── frontend/            ancien front React (conservé comme archive, non maintenu)
 ```
+
+Les dossiers `backend-java/` et `frontend/` ne sont plus utilisés ni construits. Ils
+sont conservés pour l’historique ; `app/` est la seule application à lancer.
 
 ---
 
-### Backend (Spring Boot - Java)
+## Configuration de l’assistant
 
-**Location:** `backend-java/`
+Dans **Réglages → Assistant IA** :
 
-```
-backend-java/
-├── src/
-│   ├── main/
-│   │   ├── java/com/kether/storyteller/
-│   │   │   ├── StoryTellerApplication.java        # Spring Boot entry point
-│   │   │   ├── config/                            # Configuration classes
-│   │   │   │   ├── AppConfig.java
-│   │   │   │   ├── JpaConfig.java
-│   │   │   │   ├── LLMProperties.java             # LLM configuration
-│   │   │   │   └── WebConfig.java
-│   │   │   ├── controller/                        # REST API endpoints
-│   │   │   │   ├── AIController.java
-│   │   │   │   ├── BasicControllers.java
-│   │   │   │   ├── ContentControllers.java
-│   │   │   │   ├── ExtractionController.java      # Character extraction endpoints
-│   │   │   │   ├── LLMController.java
-│   │   │   │   └── RootController.java
-│   │   │   ├── dto/                               # Data Transfer Objects
-│   │   │   │   ├── request/
-│   │   │   │   │   └── Requests.java
-│   │   │   │   └── response/
-│   │   │   │       └── Responses.java
-│   │   │   ├── entity/                            # JPA Entities (Database models)
-│   │   │   │   ├── Story.java
-│   │   │   │   ├── StoryCharacter.java
-│   │   │   │   ├── StoryLocation.java
-│   │   │   │   ├── TimelineEvent.java
-│   │   │   │   ├── Manuscript.java
-│   │   │   │   └── LoreEntry.java
-│   │   │   ├── repository/                        # Spring Data JPA repositories
-│   │   │   │   ├── StoryRepository.java
-│   │   │   │   ├── CharacterRepository.java
-│   │   │   │   ├── LocationRepository.java
-│   │   │   │   ├── TimelineEventRepository.java
-│   │   │   │   ├── ManuscriptRepository.java
-│   │   │   │   └── LoreEntryRepository.java
-│   │   │   ├── service/                           # Business logic layer
-│   │   │   │   ├── StoryService.java
-│   │   │   │   ├── CharacterService.java
-│   │   │   │   ├── LocationService.java
-│   │   │   │   ├── TimelineService.java
-│   │   │   │   ├── ManuscriptService.java
-│   │   │   │   ├── LoreService.java
-│   │   │   │   ├── ExtractionService.java
-│   │   │   │   ├── AIService.java
-│   │   │   │   ├── DatabaseInitializer.java
-│   │   │   │   └── llm/
-│   │   │   │       ├── LLMService.java            # LLM API integration
-│   │   │   │       ├── LLMConfigService.java
-│   │   │   │       ├── LLMProviders.java
-│   │   │   │       ├── LLMConfigModel.java
-│   │   │   │       └── NLPService.java
-│   │   │   ├── exception/                         # Exception handling
-│   │   │   │   ├── GlobalExceptionHandler.java
-│   │   │   │   ├── ResourceNotFoundException.java
-│   │   │   │   └── ServiceUnavailableException.java
-│   │   │   ├── domain/                            # Domain layer (DDD pattern)
-│   │   │   │   ├── model/
-│   │   │   │   │   ├── Manuscript.java
-│   │   │   │   │   └── ExtractedCharacter.java
-│   │   │   │   ├── port/
-│   │   │   │   │   └── out/
-│   │   │   │   │       ├── LLMPort.java           # LLM abstraction port
-│   │   │   │   │       ├── CharacterRepositoryPort.java
-│   │   │   │   │       ├── ManuscriptRepositoryPort.java
-│   │   │   │   │       └── CharacterExtractionParserPort.java
-│   │   │   │   └── service/
-│   │   │   ├── application/                       # Application layer (use cases)
-│   │   │   │   ├── dto/
-│   │   │   │   └── usecase/
-│   │   │   │       └── ExtractCharactersUseCase.java
-│   │   │   ├── infrastructure/                    # Infrastructure layer
-│   │   │   │   ├── llm/
-│   │   │   │   │   ├── adapter/
-│   │   │   │   │   │   └── LLMServiceAdapter.java
-│   │   │   │   │   └── parser/
-│   │   │   │   │       └── JacksonCharacterExtractionParser.java
-│   │   │   │   └── persistence/
-│   │   │   │       ├── adapter/
-│   │   │   │       │   ├── JpaCharacterRepositoryAdapter.java
-│   │   │   │       │   └── JpaManuscriptRepositoryAdapter.java
-│   │   │   │       ├── entity/
-│   │   │   │       └── repository/
-│   │   │   └── interfaces/                        # Interface layer
-│   │   │       └── rest/
-│   │   │           └── controller/
-│   │   └── resources/
-│   │       ├── application.yml                    # Spring Boot configuration
-│   │       ├── application-test.yml               # Test configuration
-│   │       ├── llm_config.json                    # LLM provider configuration
-│   │       └── nlp/                               # NLP resources
-│   └── test/                                       # Unit and integration tests
-├── pom.xml                                         # Maven configuration
-├── Dockerfile                                      # Docker build configuration
-├── docker-compose.yml
-└── mvnw/mvnw.cmd                                  # Maven wrapper scripts
-```
+| Fournisseur | URL | Clé | Modèles proposés |
+| --- | --- | --- | --- |
+| Moteur intégré | — | — | hors ligne, déterministe |
+| Ollama | `http://localhost:11434` | — | `llama3.1`, `mistral`, `phi3`, `qwen2.5`, `gemma2` |
+| LM Studio | `http://localhost:1234/v1` | — | identifiant local libre |
+| OpenAI | par défaut | requise | `gpt-4o-mini`, `gpt-4o`, `gpt-4.1-mini`, `o4-mini` |
+| Anthropic | par défaut | requise | `claude-3-5-sonnet-latest`, `claude-3-5-haiku-latest` |
+| Gemini | par défaut | requise | `gemini-2.0-flash`, `gemini-1.5-flash`, `gemini-1.5-pro` |
+| xAI | par défaut | requise | `grok-2-latest`, `grok-beta` |
+| OpenRouter | par défaut | requise | `openrouter/auto` et identifiants libres |
+| API personnalisée | à saisir | optionnelle | identifiant libre (compatible `/chat/completions`) |
 
-**Key Technologies:**
-- **Framework:** Spring Boot 4.0.1
-- **ORM:** Spring Data JPA
-- **Database:** SQLite (JDBC)
-- **API Documentation:** SpringDoc OpenAPI (Swagger UI)
-- **NLP:** Apache OpenNLP 2.4.0
-- **JSON Processing:** Jackson 2.18.0
-- **Build Tool:** Maven 3.8+
-- **Java Version:** 25
-
-**Architecture Pattern:** Hexagonal Architecture (Ports & Adapters)
-- `domain/` - Core business logic and domain models
-- `application/` - Use cases and application services
-- `infrastructure/` - Implementation of ports (LLM, persistence)
-- `interfaces/` - REST controllers and HTTP layer
+La clé est stockée côté serveur, jamais renvoyée au navigateur, jamais incluse dans
+une sauvegarde.
 
 ---
 
-### Frontend (React + Vite)
+## Données, sauvegarde, confidentialité
 
-**Location:** `frontend/`
-
-```
-frontend/
-├── src/
-│   ├── components/                     # React components
-│   │   ├── AiPanel.jsx                # AI writing assistant panel
-│   │   ├── CharacterPanel.jsx         # Character management
-│   │   ├── LocationPanel.jsx          # Location management
-│   │   ├── StoryPanel.jsx             # Story/Project management
-│   │   ├── TimelinePanel.jsx          # Timeline events
-│   │   ├── ManuscriptPanel.jsx        # Manuscript content
-│   │   ├── LorePanel.jsx              # Lore/worldbuilding
-│   │   ├── ExtractionPanel.jsx        # Text extraction interface
-│   │   ├── LlmConfigPanel.jsx         # LLM configuration
-│   │   ├── WritingAssistantPanel.jsx  # Writing assistance tools
-│   │   └── ProjectSelector.jsx        # Project selection
-│   ├── api/
-│   │   └── api.js                     # Axios HTTP client
-│   ├── hooks/
-│   │   └── useEntityCrud.js           # Custom hook for CRUD operations
-│   ├── utils/
-│   │   └── notify.js                  # Notification utilities
-│   ├── App.jsx                        # Main app component
-│   ├── main.jsx                       # React entry point
-│   ├── styles.css                     # Global styles
-│   └── README-QUICKWINS.md            # Frontend development notes
-├── index.html                         # HTML template
-├── package.json                       # npm dependencies
-├── vite.config.js                     # Vite configuration
-├── nginx.conf                         # Nginx configuration for production
-├── Dockerfile                         # Docker build configuration
-└── dist/                              # Built output (generated by `npm run build`)
-```
-
-**Key Technologies:**
-- **Framework:** React 18.2.0
-- **Build Tool:** Vite 5.0.0
-- **Router:** React Router DOM 6.14.1
-- **HTTP Client:** Axios 1.4.0
-- **Markdown Editing:** react-markdown-editor-lite + react-markdown
-- **Node Version:** 18+
-- **Package Manager:** npm
-
-**Component Hierarchy:**
-- **App.jsx** - Root component with routing
-- **ProjectSelector** - Project/story selection
-- **Panels** - Feature-specific UI components for CRUD operations
-- **API Integration** - Centralized HTTP requests via `api.js`
-- **Hooks** - Reusable logic via `useEntityCrud` for entity management
+- Données dans `app/data/atelier.json` (mode `0600`) et comptes dans
+  `app/data/auth.json`. Ces fichiers sont ignorés par Git.
+- Sauvegarde : **Réglages → Données** ou `GET /api/backup` (sans les clés d’API).
+- Restauration : dépôt du fichier JSON depuis les réglages (remplace l’atelier).
+- Aucune télémétrie. Les seules requêtes sortantes possibles sont celles que vous
+  déclenchez : fournisseur IA distant configuré, ou ouverture d’un moteur de
+  recherche dans un onglet.
 
 ---
 
-## 🎯 Core Features
-
-- **📚 Story Management** - Create and organize multiple novels/stories
-- **👥 Character Tracking** - Build detailed character profiles and relationships
-- **🗺️ Location Management** - Map your story world with detailed locations
-- **📅 Timeline** - Organize story events chronologically
-- **✍️ AI Writing Assistant** - Generate chapters and content with LLM context
-- **🔍 Extraction** - Auto-extract characters, locations, and events from raw text
-- **🧠 NLP Processing** - Natural Language Processing for text analysis
-- **💾 Persistence** - SQLite database with full CRUD operations
-
----
-
-## 🛠️ Development
-
-### Backend Development (Java/Spring Boot):
+## Tests
 
 ```bash
-cd backend-java
-
-# Build the project
-mvn clean install
-
-# Run with hot reload
-mvn spring-boot:run
-
-# Run tests
-mvn test
-
-# Build Docker image
-mvn clean package
-docker build -t storyteller-backend .
+npm test
 ```
 
-### Frontend Development (React/Vite):
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server with hot reload
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Build Docker image
-docker build -f Dockerfile -t storyteller-frontend .
-```
-
----
-
-## 📚 API Documentation
-
-Once the backend is running, access interactive API documentation at:
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-
-### Key Endpoints:
-- `GET /api/stories` - List all stories
-- `POST /api/stories` - Create a new story
-- `GET /api/stories/{id}/characters` - Get story characters
-- `POST /api/extract` - Extract entities from text
-- `POST /api/ai/generate` - Generate content with AI
-- See Swagger UI for complete API reference
-
----
-
-## 🐳 Docker Setup
-
-### Build and Run:
-
-```bash
-# Build both images
-docker-compose build
-
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop all services
-docker-compose down
-```
-
-### Services:
-- **storyteller-backend**: Java Spring Boot API (port 8000)
-- **storyteller-frontend**: React Vite (port 8080)
-- **Database**: SQLite (embedded in backend)
-
----
-
-## 🐛 Troubleshooting
-
-### Backend (Java) Issues:
-
-```bash
-# Rebuild everything
-cd backend-java
-mvn clean install
-
-# Clear Maven cache
-rm -rf ~/.m2/repository/com/kether
-
-# Check Java version
-java -version  # Should be 25+
-
-# Run tests to verify setup
-mvn test
-```
-
-### Frontend (Node) Issues:
-
-```bash
-# Clear node_modules and reinstall
-rm -rf frontend/node_modules package-lock.json
-cd frontend
-npm install
-
-# Clear Vite cache
-rm -rf frontend/dist .vite
-npm run build
-```
-
-### Docker Issues:
-
-```bash
-# View detailed logs
-docker-compose logs -f backend-java
-docker-compose logs -f frontend
-
-# Rebuild without cache
-docker-compose down
-docker-compose build --no-cache
-docker-compose up -d
-```
-
-### Database Issues:
-
-```bash
-# Reset SQLite database
-rm storyteller.db
-# Restart backend to reinitialize
-```
-
----
-
-## 📝 Development Notes
-
-- Backend uses **Hexagonal Architecture** with clear separation of concerns
-- Frontend uses **component-based** architecture with custom hooks
-- LLM integration is abstraction-based via ports (easy provider switching)
-- Database schema is auto-initialized on startup via `DatabaseInitializer`
-- CORS is enabled for local development
-
----
-
-## 📝 License
-
-open source and MIT license
-
----
-
-## 🤝 Contributing
-
-Contributions welcome! Feel free to open issues or pull requests.
+30 tests couvrent les heuristiques d’écriture, la validation, l’authentification,
+les parcours API complets (projets, chapitres, sessions, fiches, relecture,
+bêta-lecture, assistant, exports, sauvegarde) et le montage réel de l’interface
+(navigation, saisie, sauvegarde automatique). Voir `app/README.md`.

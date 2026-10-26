@@ -1,3 +1,6 @@
+> ⚠️ **Ce dossier n’est plus utilisé.** Le front actuel se trouve dans
+> `app/web/`. Ce code est conservé à titre d’archive.
+
 # StoryTeller Frontend — React 18 + Vite
 
 **Stack** : React 18 • Vite 5 • Axios • React Router 6

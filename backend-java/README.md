@@ -1,3 +1,7 @@
+> ⚠️ **Ce dossier n’est plus utilisé.** L’application a été réécrite dans `app/`
+> (Node.js + React) pour être réellement exécutable et conforme au cahier des
+> charges. Ce code est conservé à titre d’archive et n’est ni compilé ni testé.
+
 # StoryTeller Backend — Java 25 + Spring Boot 4
 
 **Version** : 2.0.0  

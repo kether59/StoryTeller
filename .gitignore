@@ -1,84 +1,52 @@
-# --- Python ---
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.pdb
-*.egg
-*.egg-info/
-.eggs/
-.env
-.venv
-env/
-venv/
-ENV/
-Pipfile.lock
-poetry.lock
-
-# Distribution / build
-build/
-dist/
-*.manifest
-*.spec
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-
-# Django / Flask
-backend/instance/
-*.log
-db.sqlite3
-
-# --- Node.js ---
-# Dependency directories
+# Dépendances
 node_modules/
 jspm_packages/
 
-# Build output
+# Données privées de l'atelier (manuscrit, comptes, sessions)
+app/data/
+*.db
+*.sqlite3
+llm_config.json
+
+# Builds
+dist/
+build/
+app/web/dist/
+app/test/.tmp/
 .cache/
 .next/
 out/
 
-# Logs
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Journaux
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 
-# Environment files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# OS files
+# Système / éditeurs
 .DS_Store
 Thumbs.db
-
-# IDE / Editors
-.vscode/
 .idea/
+.vscode/
 *.swp
 *.swo
-
-# Optional: if using TypeScript or React
+*.iml
 *.tsbuildinfo
-*.eslintcache
+.eslintcache
 
-# --- Misc ---
-# Backup and temporary files
-*.bak
-*.tmp
+# Couverture et caches de tests
+coverage/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Modèles locaux volumineux
+models/
+*.gguf

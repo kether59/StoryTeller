@@ -1,82 +1,38 @@
-version: '3.8'
-
 services:
-  # ─── LLM (llama.cpp) ───────────────────────────────────────────
-  llama-cpp:
-    image: ghcr.io/ggml-org/llama.cpp:server
-    container_name: storyteller-llama
+  # ─── Atelier StoryTeller ────────────────────────────────────────
+  storyteller:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: storyteller
     ports:
-      - "8080:8080"
-    volumes:
-      - ./models:/models
-      - ./system-prompt.txt:/system-prompt.txt:ro
+      - "5175:5175"
     environment:
+      - NODE_ENV=production
+      - PORT=5175
       - HOST=0.0.0.0
-      - PORT=8080
-    command: >
-      -m /models/Phi-3-mini-4k-instruct-q4.gguf
-      --host 0.0.0.0
-      --port 8080
-      --ctx-size 4096
-      -c 4096
-      --threads 4
-    profiles:
-      - llm
-    networks:
-      - storyteller-net
-    healthcheck:
-      test: ["CMD-SHELL", "exit 0"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 60s
-
-  # ─── Backend Java ──────────────────────────────────────────────
-  storyteller-api:
-    build:
-      context: ./backend-java
-      dockerfile: Dockerfile
-    container_name: storyteller-backend-java
-    ports:
-      - "8000:8000"
-    environment:
-      - SERVER_PORT=8000
-      - DATABASE_URL=./data/storyteller.db
-      - LLM_PROVIDER=llama
-      - OLLAMA_URL=http://llama-cpp:8080
-      - LLM_CONFIG_PATH=/app/llm_config.json
-      - CORS_ORIGINS=http://localhost:5173,http://localhost:8000
+      - STORYTELLER_DATA=/data
+      # Obligatoire en production : signature des cookies de session.
+      # Générez-la avec : node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+      - SESSION_SECRET=${SESSION_SECRET:?definir SESSION_SECRET dans un fichier .env}
     volumes:
-      - storyteller-data:/app/data
-      - storyteller-config:/app/config
-      - ./llm_config.json:/app/llm_config.json   # ← important
+      - storyteller-data:/data
     restart: unless-stopped
-    networks:
-      - storyteller-net
-    healthcheck:
-      test: ["CMD-SHELL", "exit 0"]   # temporairement assoupli
-      interval: 20s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
 
-  # ─── Frontend ──────────────────────────────────────────────────
-  storyteller-ui:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: storyteller-ui
+  # ─── Modèle local (optionnel) ──────────────────────────────────
+  # Démarrage : docker compose --profile llm up -d
+  # Puis, dans Réglages → Assistant IA : fournisseur Ollama,
+  # URL http://ollama:11434 (depuis le conteneur) et modèle llama3.1.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: storyteller-ollama
+    profiles: ["llm"]
     ports:
-      - "5173:80"
-    depends_on:
-      - storyteller-api          # plus de condition service_healthy
-    networks:
-      - storyteller-net
-
-networks:
-  storyteller-net:
-    driver: bridge
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
 
 volumes:
   storyteller-data:
-  storyteller-config:
+  ollama-models:
