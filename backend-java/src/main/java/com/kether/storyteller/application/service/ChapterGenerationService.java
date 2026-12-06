@@ -3,7 +3,7 @@ package com.kether.storyteller.application.service;
 import com.kether.storyteller.application.dto.ChapterGenerationCommand;
 import com.kether.storyteller.application.dto.GeneratedChapterResult;
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.Story;
-import com.kether.storyteller.infrastructure.persistence.jpa.entity.StoryCharacter;
+import com.kether.storyteller.domain.model.Character;
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.StoryLocation;
 import com.kether.storyteller.domain.port.in.llm.GenerateChapterUseCase;
 import com.kether.storyteller.domain.port.out.llm.LLMGenerationPort;
@@ -125,10 +125,9 @@ public class ChapterGenerationService implements GenerateChapterUseCase {
         return styleExtractor.extractLastWords(lastText != null ? lastText : "", 3000);
     }
 
-    private <T extends StoryCharacter> List<T>
-    charsFilterByIds(List<T> all, List<Long> ids) {
+    private List<Character> charsFilterByIds(List<Character> all, List<Long> ids) {
         if (ids == null || ids.isEmpty()) return List.of();
-        return all.stream().filter(c -> ids.contains(c.getId())).toList();
+        return all.stream().filter(c -> ids.contains(c.id())).toList();
     }
 
     private <T extends StoryLocation> List<T>

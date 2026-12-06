@@ -6,7 +6,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@AutoConfigureTestRestTemplate
 @Sql(statements = "DELETE FROM stories", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class StoryIntegrationTest {
 
@@ -91,9 +93,11 @@ class StoryIntegrationTest {
         Long storyId = createResponse.getBody().id();
 
         // When
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
         var updateResponse = restTemplate.exchange("/api/stories/" + storyId,
                 HttpMethod.PUT,
-                new org.springframework.http.HttpEntity<>("{\"title\":\"Roman Modifie\"}"),
+                new org.springframework.http.HttpEntity<>("{\"title\":\"Roman Modifie\"}", headers),
                 StoryResponse.class);
 
         // Then
@@ -112,7 +116,9 @@ class StoryIntegrationTest {
 
         // When
         var deleteResponse = restTemplate.exchange("/api/stories/" + storyId,
-                HttpMethod.DELETE, null, String.class);
+                HttpMethod.DELETE,
+                null,
+                StoryResponse.class);
 
         // Then
         assertThat(deleteResponse.getStatusCode()).isEqualTo(HttpStatus.OK);

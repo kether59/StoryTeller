@@ -1,7 +1,7 @@
 package com.kether.storyteller.domain.service;
 
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.Story;
-import com.kether.storyteller.infrastructure.persistence.jpa.entity.StoryCharacter;
+import com.kether.storyteller.domain.model.Character;
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.StoryLocation;
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.TimelineEvent;
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.LoreEntry;
@@ -13,7 +13,7 @@ import java.util.List;
 public class PromptBuilder {
 
     public String buildSystemPrompt(Story story,
-                                    List<StoryCharacter> characters,
+                                    List<Character> characters,
                                     List<StoryLocation> locations,
                                     List<TimelineEvent> timeline,
                                     List<LoreEntry> lore,
@@ -85,7 +85,7 @@ public class PromptBuilder {
     public String buildChapterUserPrompt(Integer chapterNumber,
                                          String chapterTitle,
                                          String summary,
-                                         List<StoryCharacter> selectedChars,
+                                         List<Character> selectedChars,
                                          List<StoryLocation> selectedLocs,
                                          int targetWords) {
         var sb = new StringBuilder();
@@ -96,7 +96,7 @@ public class PromptBuilder {
 
         if (!selectedChars.isEmpty()) {
             sb.append("Personnages clés :\n");
-            selectedChars.forEach(c -> sb.append("- ").append(c.getName()).append("\n"));
+            selectedChars.forEach(c -> sb.append("- ").append(c.name()).append("\n"));
             sb.append("\n");
         }
 
@@ -143,14 +143,15 @@ public class PromptBuilder {
 
     // --- Méthodes privées d'assemblage ---
 
-    private void appendCharacters(StringBuilder sb, List<StoryCharacter> characters) {
+    private void appendCharacters(StringBuilder sb, List<Character> characters) {
         if (characters == null || characters.isEmpty()) return;
         sb.append("\n========================\nPERSONNAGES\n========================\n\n");
         for (var c : characters) {
-            sb.append("### ").append(c.getName()).append("\n");
-            if (c.getRole() != null) sb.append("- Rôle: ").append(c.getRole()).append("\n");
-            if (c.getAge() != null) sb.append("- Âge: ").append(c.getAge()).append(" ans\n");
-            if (c.getPersonality() != null) sb.append("- Personnalité: ").append(c.getPersonality()).append("\n");
+            sb.append("### ").append(c.name()).append("\n");
+            if (c.role() != null) sb.append("- Rôle: ").append(c.role()).append("\n");
+            if (c.age() != null) sb.append("- Âge: ").append(c.age()).append(" ans\n");
+            String personality = c.psychology() != null ? c.psychology().personality() : null;
+            if (personality != null) sb.append("- Personnalité: ").append(personality).append("\n");
             sb.append("\n");
         }
     }

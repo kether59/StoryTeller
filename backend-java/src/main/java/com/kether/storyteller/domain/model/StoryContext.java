@@ -12,7 +12,7 @@ import java.util.List;
  * Agrège les données de personnages, lieux, événements temporels et lore.
  */
 public record StoryContext(
-    List<StoryCharacter> characters,
+    List<Character> characters,
     List<StoryLocation> locations,
     List<TimelineEvent> timelineEvents,
     List<LoreEntry> loreEntries

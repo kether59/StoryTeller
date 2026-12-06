@@ -2,6 +2,8 @@ package com.kether.storyteller.infrastructure.web.rest.dto;
 
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.*;
 
+import com.kether.storyteller.domain.model.Character;
+
 import java.util.List;
 import java.util.Map;
 
@@ -27,14 +29,24 @@ public final class Responses {
             String motivation, String goal, String flaw,
             String characterArc, String skills, String notes
     ) {
-        public static CharacterResponse from(StoryCharacter c) {
+        public static CharacterResponse from(Character c) {
             return new CharacterResponse(
-                    c.getId(), c.getStory().getId(),
-                    c.getName(), c.getSurname(), c.getRole(),
-                    c.getAge(), c.getBorn(),
-                    c.getPhysicalDescription(), c.getPersonality(), c.getHistory(),
-                    c.getMotivation(), c.getGoal(), c.getFlaw(),
-                    c.getCharacterArc(), c.getSkills(), c.getNotes()
+                    c.id(),
+                    c.storyId(),
+                    c.name(),
+                    c.surname(),
+                    c.role(),
+                    c.age(),
+                    c.birthDate(),
+                    c.physical() != null ? c.physical().freeDescription() : null,
+                    c.psychology() != null ? c.psychology().personality() : null,
+                    c.psychology() != null ? c.psychology().history() : null,
+                    c.psychology() != null ? c.psychology().motivation() : null,
+                    c.psychology() != null ? c.psychology().goal() : null,
+                    c.psychology() != null ? c.psychology().flaw() : null,
+                    c.psychology() != null ? c.psychology().arc() : null,
+                    c.psychology() != null ? c.psychology().skills() : null,
+                    c.notes()
             );
         }
     }

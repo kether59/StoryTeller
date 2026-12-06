@@ -1,7 +1,7 @@
 package com.kether.storyteller.application.usecase.analysis;
 
 import com.kether.storyteller.infrastructure.persistence.jpa.entity.Story;
-import com.kether.storyteller.infrastructure.persistence.jpa.entity.StoryCharacter;
+import com.kether.storyteller.domain.model.Character;
 import com.kether.storyteller.domain.port.out.llm.LLMGenerationPort;
 import com.kether.storyteller.domain.port.out.persistence.CharacterRepositoryPort;
 import com.kether.storyteller.domain.port.out.persistence.StoryRepositoryPort;
@@ -29,7 +29,7 @@ public class CheckCharacterBehaviorUseCase {
         Story story = storyRepo.findById(storyId)
                 .orElseThrow(() -> ResourceNotFoundException.of("Story", storyId));
 
-        List<StoryCharacter> characters = characterRepo.findByStoryId(storyId);
+        List<Character> characters = characterRepo.findByStoryId(storyId);
         String prompt = """
             Vérifie la cohérence comportementale des personnages dans ce texte.
             Histoire : %s
@@ -49,9 +49,9 @@ public class CheckCharacterBehaviorUseCase {
         }
     }
 
-    private String formatChars(List<StoryCharacter> chars) {
+    private String formatChars(List<Character> chars) {
         return chars.stream()
-                .map(c -> c.getName() + " : " + c.getPersonality())
+                .map(c -> c.name() + " : " + (c.psychology() != null ? c.psychology().personality() : null))
                 .reduce((a, b) -> a + "; " + b)
                 .orElse("");
     }
