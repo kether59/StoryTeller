@@ -1,5 +1,6 @@
-package com.kether.storyteller.domain;
+package com.kether.storyteller;
 
+import com.kether.storyteller.domain.model.StoryContext;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
