@@ -9,19 +9,23 @@
 ## 🚀 Démarrage rapide
 
 ### Prérequis
+
 - Java 25 (Temurin)
 - Maven 3.9+
 - (Optionnel) Docker + Docker Compose
 
 ### Développement local
+
 ```bash
 cd backend-java
 ./mvnw spring-boot:run
 ```
+
 API : `http://localhost:8000`  
 Swagger UI : `http://localhost:8000/docs`
 
 ### Docker
+
 ```bash
 docker compose up -d --build   # depuis la racine du projet
 ```
@@ -47,6 +51,7 @@ docker compose up -d --build   # depuis la racine du projet
 ```
 
 **Règles de dépendance** :
+
 - `Domain` ne dépend de **rien**
 - `Application` dépend de `Domain`
 - `Infrastructure` dépend de `Domain`
@@ -59,6 +64,7 @@ docker compose up -d --build   # depuis la racine du projet
 Le backend supporte 7 providers : `ollama`, `lmstudio`, `anthropic`, `openai`, `openrouter`, `gemini`, `llama`.
 
 **Via environnement** :
+
 ```bash
 export LLM_PROVIDER=anthropic
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -67,6 +73,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 **Via fichier** : `backend-java/llm_config.json` (surcharge l'env)
 
 **Test de connexion** :
+
 ```bash
 curl -X POST http://localhost:8000/api/llm/test \
   -H "Content-Type: application/json" \
@@ -134,15 +141,15 @@ Exemple : voir `OllamaLLMProvider.java`
 
 ## 📚 API Endpoints principaux
 
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/api/stories` | Liste des romans |
-| POST | `/api/stories` | Créer un roman |
-| GET | `/api/characters?storyId=1` | Personnages d'un roman |
-| GET | `/api/manuscript?storyId=1` | Manuscrits |
-| POST | `/api/llm/generate-chapter` | Génération IA |
-| POST | `/api/llm/continue-writing` | Continuation IA |
-| POST | `/api/ai/suggest` | Analyse narrative |
-| POST | `/api/extraction/analyze` | Extraction auto (personnages, lieux...) |
+| Méthode | Endpoint                    | Description                             |
+|---------|-----------------------------|-----------------------------------------|
+| GET     | `/api/stories`              | Liste des romans                        |
+| POST    | `/api/stories`              | Créer un roman                          |
+| GET     | `/api/characters?storyId=1` | Personnages d'un roman                  |
+| GET     | `/api/manuscript?storyId=1` | Manuscrits                              |
+| POST    | `/api/llm/generate-chapter` | Génération IA                           |
+| POST    | `/api/llm/continue-writing` | Continuation IA                         |
+| POST    | `/api/ai/suggest`           | Analyse narrative                       |
+| POST    | `/api/extraction/analyze`   | Extraction auto (personnages, lieux...) |
 
 Documentation complète : `http://localhost:8000/docs` (SpringDoc OpenAPI)
